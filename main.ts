@@ -14,6 +14,11 @@ function validateReview(review: string): void {
   if (review.trim().length === 0) throw new Error("review must not be empty");
   if (review.length > 199) throw new Error(`review is ${review.length} characters, over the 199 cap`);
   if (/[\r\n]/.test(review)) throw new Error("review must be a single line");
+  // The brief's first two criteria: a star rating folded into the voice,
+  // spoken first-person by the packet itself. Guard both so a future
+  // edit cannot quietly drift into a human narrator's complaint.
+  if (!/^[1-5] stars?:/.test(review)) throw new Error("review must open with its star rating");
+  if (!/\b(I'm|my)\b/.test(review)) throw new Error("review must speak as the packet, first person");
 }
 
 function resolveOutputPath(): string {
